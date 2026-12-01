@@ -3,7 +3,8 @@ import { api } from '../api.js';
 
 const SOURCES = ['instagram', 'tiktok', 'facebook', 'linkedin', 'whatsapp', 'youtube', 'twitter', 'snapchat'];
 const TPL_KEY = 'mj-lead-template';
-const DEFAULT_TPL = 'Assalam o Alaikum {name}! Main Muhammad Jawad hoon, MERN Stack Web Developer. Aap ne mera portfolio dekha tha — kya aap ko website ya web app banwani hai? Batayein, main madad kar sakta hoon.';
+// {owner} and {role} are filled from Site Settings (backend); {name} is the visitor
+const DEFAULT_TPL = 'Assalam o Alaikum {name}! Main {owner} hoon, {role}. Aap ne mera portfolio dekha tha — kya aap ko website ya web app banwani hai? Batayein, main madad kar sakta hoon.';
 
 const waLink = (number, text) => `https://wa.me/${String(number).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 
@@ -13,6 +14,8 @@ export default function Visitors({ onToast }) {
   const [src, setSrc] = useState('all');
   const [onlyLeads, setOnlyLeads] = useState(false);
   const [tpl, setTpl] = useState(() => localStorage.getItem(TPL_KEY) || DEFAULT_TPL);
+  const [owner, setOwner] = useState({ name: '', role: '' });
+  useEffect(() => { api.get('/settings').then((r) => setOwner({ name: r.data.name || '', role: r.data.role || '' })).catch(() => {}); }, []);
 
   const load = useCallback(() => api.get('/visits').then((r) => setItems(r.data)).catch((e) => onToast(e.message, true)).finally(() => setLoading(false)), [onToast]);
   useEffect(() => { load(); }, [load]);
@@ -28,7 +31,7 @@ export default function Visitors({ onToast }) {
   const shown = items.filter((v) => (src === 'all' || v.source === src) && (!onlyLeads || v.name));
   const origin = window.location.origin;
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); onToast('Link copied'); } catch { onToast('Copy failed — select and copy it manually', true); } };
-  const message = (v) => tpl.replace(/\{name\}/g, v.name || '');
+  const message = (v) => tpl.replace(/\{name\}/g, v.name || '').replace(/\{owner\}/g, owner.name).replace(/\{role\}/g, owner.role);
 
   const toggle = async (v) => { try { await api.put(`/visits/${v._id}`, { contacted: !v.contacted }); load(); } catch (e) { onToast(e.message, true); } };
   const del = async (v) => { if (!window.confirm('Delete this visitor?')) return; try { await api.del(`/visits/${v._id}`); onToast('Deleted'); load(); } catch (e) { onToast(e.message, true); } };

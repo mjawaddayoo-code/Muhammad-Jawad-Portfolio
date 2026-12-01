@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import Visitors from './Visitors.jsx';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { api, getToken, setToken } from '../api.js';
+import { api, assetUrl, getToken, setToken } from '../api.js';
 import Manager from './Manager.jsx';
-import { Overview, Messages, SettingsPage, Admins, Password } from './Pages.jsx';
+import { Overview, Messages, SettingsPage, TextsPage, Admins, Password } from './Pages.jsx';
 
 const GRADIENTS = ['grad-blue', 'grad-purple', 'grad-cyan', 'grad-emerald'];
 
@@ -18,7 +18,7 @@ const PROJECT_FIELDS = [
   { name: 'gradientClass', label: 'Card colour', type: 'select', default: 'grad-blue', options: GRADIENTS },
   { name: 'codeSnippet', label: 'Code snippet on card', type: 'text', wide: true },
   { name: 'liveUrl', label: 'Live demo URL', type: 'text', default: '#', hint: '“#” shows the demo pop-up, a full URL opens the real site.' },
-  { name: 'githubUrl', label: 'GitHub URL', type: 'text', default: 'https://github.com/muhammad-jawad13' },
+  { name: 'githubUrl', label: 'GitHub URL', type: 'text', default: '', hint: 'Leave empty to use the GitHub link from Site Settings.' },
   { name: 'image', label: 'Cover image (optional)', type: 'image', hint: 'If set, it replaces the emoji symbol on the card.' },
   { name: 'featured', label: 'Show on home page', type: 'checkbox', default: true }
 ];
@@ -27,7 +27,7 @@ const SKILL_FIELDS = [
   { name: 'name', label: 'Skill name', type: 'text', required: true },
   { name: 'category', label: 'Category', type: 'select', default: 'frontend', options: [{ value: 'frontend', label: 'Frontend Engineering' }, { value: 'backend', label: 'Backend Architecture' }, { value: 'database', label: 'Database Systems' }, { value: 'tools', label: 'Languages & Tooling' }] },
   { name: 'percentage', label: 'Proficiency %', type: 'number', min: 0, max: 100, default: 85, required: true },
-  { name: 'icon', label: 'Logo (optional)', type: 'text', default: '', hint: 'Leave empty — the logo (React, HTML, CSS, MongoDB…) is picked from the skill name automatically.' }
+  { name: 'icon', label: 'Skill logo(s)', type: 'image', multiple: true, default: '', hint: 'Logos are saved in the database. Upload one (or more) logo images; they show next to the skill name.' }
 ];
 
 const SERVICE_FIELDS = [
@@ -51,7 +51,7 @@ const JOURNEY_FIELDS = [
 
 const CERTIFICATE_FIELDS = [
   { name: 'title', label: 'Certificate title', type: 'text', required: true, wide: true },
-  { name: 'issuer', label: 'Issued by', type: 'text', required: true, placeholder: 'Saylani Mass I.T Training (S.M.I.T)' },
+  { name: 'issuer', label: 'Issued by', type: 'text', required: true, placeholder: 'Issuing organization' },
   { name: 'date', label: 'Date', type: 'text', placeholder: 'March 2026' },
   { name: 'image', label: 'Certificate picture', type: 'image', hint: 'Upload the certificate image. Visitors click the card to see it full size.' },
   { name: 'description', label: 'Description (optional)', type: 'textarea' },
@@ -72,7 +72,7 @@ function Login({ onLogin }) {
   return (
     <div className="adm-login">
       <form className="adm-login__card" onSubmit={submit}>
-        <div className="adm-login__logo">MJ</div>
+        <div className="adm-login__logo">★</div>
         <h1>Admin Login</h1>
         <p>Sign in to manage your portfolio.</p>
         <div className="adm-form" style={{ gridTemplateColumns: '1fr' }}>
@@ -91,6 +91,8 @@ export default function Admin() {
   const [me, setMe] = useState(null);
   const [checking, setChecking] = useState(!!getToken());
   const [toast, setToast] = useState(null);
+  const [brand, setBrand] = useState({});   // logo + name from the backend settings
+  useEffect(() => { api.get('/settings').then((r) => setBrand(r.data || {})).catch(() => {}); }, []);
 
   const notify = useCallback((text, error = false) => {
     setToast({ text, error });
@@ -119,7 +121,7 @@ export default function Admin() {
   return (
     <div className="adm">
       <aside className="adm-side">
-        <div className="adm-brand"><div className="adm-brand__logo">MJ</div><div><strong>Admin Panel</strong><span>PORTFOLIO CMS</span></div></div>
+        <div className="adm-brand"><div className="adm-brand__logo">{brand.logo ? <img src={assetUrl(brand.logo)} alt="" /> : (brand.name || '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</div><div><strong>Admin Panel</strong><span>PORTFOLIO CMS</span></div></div>
         {link('/admin', '📊', 'Dashboard')}
         {link('/admin/projects', '🚀', 'Projects')}
         {link('/admin/skills', '🎯', 'Skills')}
@@ -129,6 +131,7 @@ export default function Admin() {
         {link('/admin/visitors', '🔗', 'Visitors')}
         {link('/admin/messages', '✉️', 'Messages')}
         {link('/admin/settings', '⚙️', 'Site Settings')}
+        {link('/admin/texts', '📝', 'Website Texts')}
         {me.role === 'superadmin' && link('/admin/admins', '👥', 'Admins')}
         {link('/admin/password', '🔑', 'Password')}
         <div className="adm-side__foot">
@@ -143,7 +146,7 @@ export default function Admin() {
           <Route path="projects" element={mgr({ title: 'Projects', subtitle: 'Tick “Show on home page” for the projects you want on the main page; the rest appear after “View All Projects”.', endpoint: '/projects', fields: PROJECT_FIELDS,
             describe: (p) => ({ icon: p.symbol, image: p.image, title: p.title, meta: (p.techTags || []).join(' • '), chip: p.category }) })} />
           <Route path="skills" element={mgr({ title: 'Skills', subtitle: 'Skill bars in the Technical Skills section.', endpoint: '/skills', fields: SKILL_FIELDS,
-            describe: (s) => ({ icon: s.icon || '⚡', title: s.name, meta: `${s.percentage}%`, chip: s.category }) })} />
+            describe: (s) => ({ image: String(s.icon || '').split(',')[0], title: s.name, meta: `${s.percentage}%`, chip: s.category }) })} />
           <Route path="services" element={mgr({ title: 'Services', subtitle: 'Cards in the Services section.', endpoint: '/services', fields: SERVICE_FIELDS,
             describe: (s) => ({ icon: s.icon, title: s.title, meta: (s.tags || []).join(' • ') }) })} />
           <Route path="journey" element={mgr({ title: 'Journey & Education', subtitle: 'Timeline cards.', endpoint: '/journey', fields: JOURNEY_FIELDS,
@@ -153,6 +156,7 @@ export default function Admin() {
           <Route path="visitors" element={<Visitors onToast={notify} />} />
           <Route path="messages" element={<Messages onToast={notify} />} />
           <Route path="settings" element={<SettingsPage onToast={notify} />} />
+          <Route path="texts" element={<TextsPage onToast={notify} />} />
           <Route path="admins" element={me.role === 'superadmin' ? <Admins me={me} onToast={notify} /> : <Navigate to="/admin" replace />} />
           <Route path="password" element={<Password onToast={notify} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />

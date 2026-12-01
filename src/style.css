@@ -2003,16 +2003,6 @@ svg { flex-shrink: 0; }
 /* =========================================================
    PRELOADER (MJ logo, < 1 second)
    ========================================================= */
-.preloader { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: var(--bg); transition: opacity 0.45s ease, visibility 0.45s ease; }
-.preloader--leaving { opacity: 0; visibility: hidden; }
-.preloader__logo { position: relative; width: 84px; height: 84px; }
-.preloader__img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 10px 40px rgba(var(--accent-rgb), 0.45); animation: pre-pop 0.7s ease both; }
-.preloader__ring { position: absolute; inset: -14px; border-radius: 30px; border: 2px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent-2, var(--accent)); animation: pre-spin 0.9s linear infinite; }
-.preloader__bar { width: 140px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.preloader__bar span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent))); transform-origin: left; animation: pre-bar 0.7s ease-out both; }
-@keyframes pre-spin { to { transform: rotate(360deg); } }
-@keyframes pre-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes pre-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* =========================================================
    "Looking for a web developer?" popup
@@ -2068,6 +2058,28 @@ svg { flex-shrink: 0; }
 .cert-modal__close:hover { color: var(--accent); border-color: var(--accent); }
 
 /* loading screen: name + role under the logo */
-.preloader__name { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: .02em; animation: pre-up .6s ease .15s both; }
-.preloader__role { margin: -18px 0 0; color: var(--accent); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; animation: pre-up .6s ease .4s both; }
 @keyframes pre-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =========================================================
+   LOADING SCREEN (animated MJ mark, name, role)
+   ========================================================= */
+.pre { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 24px; text-align: center; background: var(--bg); color: var(--ink); transition: transform .9s cubic-bezier(.7, 0, .2, 1); }
+.pre--leaving { transform: translateY(-100%); }
+.pre-mark { width: 150px; fill: none; stroke: url(#preGrad); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pre-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pre-draw 1.4s cubic-bezier(.65, 0, .35, 1) forwards; }
+.pre-path--2 { animation-delay: .25s; }
+.pre-name { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; letter-spacing: -.01em; animation: pre-up .7s ease 1s both; }
+.pre-role { margin: 0; font-size: .8rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); animation: pre-up .7s ease 1.3s both; }
+.pre-dots { display: flex; gap: 8px; margin-top: .6rem; }
+.pre-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .25; animation: pre-dot 1s ease-in-out infinite; }
+.pre-dots span:nth-child(2) { animation-delay: .15s; }
+.pre-dots span:nth-child(3) { animation-delay: .3s; }
+.pre-error { display: grid; gap: .8rem; justify-items: center; margin-top: .6rem; max-width: 340px; color: var(--muted); font-size: .9rem; }
+.pre-error p { margin: 0; }
+.pre-error button { padding: 10px 26px; border-radius: 999px; border: 0; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+@keyframes pre-draw { to { stroke-dashoffset: 0; } }
+@keyframes pre-dot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .pre-path { animation-duration: .01ms; } .pre--leaving { transition-duration: .01ms; } }
+body.loading-locked { overflow: hidden; }
+.pre-stop-a { stop-color: var(--accent); }
+.pre-stop-b { stop-color: var(--accent-2); }

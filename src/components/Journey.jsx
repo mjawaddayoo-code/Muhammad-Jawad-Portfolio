@@ -1,13 +1,16 @@
+import { useT } from '../i18n.js';
+
 export default function Journey({ journey }) {
+  const t = useT();
   return (
     <section id="journey" className="section journey">
       <div className="section__inner">
         <div className="block-head">
         <div className="block-head__side">
-        <span className="block-head__label">MILESTONES // 05</span>
+        <span className="block-head__label">{t('journey_label')}</span>
         <div className="block-head__line"></div>
         </div>
-        <h2 className="block-head__title">Academic Credentials &amp; <em>Training</em></h2>
+        <h2 className="block-head__title">{t('journey_title')} <em>{t('journey_title_em')}</em></h2>
         </div>
 
         <div className="tl">

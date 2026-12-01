@@ -4,27 +4,33 @@ import { pair } from '../utils.js';
 import RichText from './RichText.jsx';
 import Socials from './Socials.jsx';
 import { IconZap, IconShield, IconCheck, IconPin, IconArrowDown } from './Icons.jsx';
+import { useT } from '../i18n.js';
 
 const pillClass = (t) => ['react', 'node', 'mongo', 'express', 'python'].find((k) => t.toLowerCase().includes(k)) || '';
 
 export default function Hero({ settings }) {
+  const t = useT();
+  const zone = t('hero_clock_zone') || 'UTC';
+  const label = t('hero_clock_label');
   const nameParts = (settings.name || '').trim().split(/\s+/).filter(Boolean);
   const lastName = nameParts.length > 1 ? nameParts.pop() : '';
   const firstName = nameParts.join(' ');
   const stackRef = useRef(null);
   const cardRef = useRef(null);
-  const [clock, setClock] = useState('PKT 00:00:00');
+  const [clock, setClock] = useState('');
 
   // live Sukkur clock (PKT)
   useEffect(() => {
     const tick = () => {
-      const t = new Intl.DateTimeFormat([], { timeZone: 'Asia/Karachi', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
-      setClock(`PKT ${t}`);
+      const fmt = (timeZone) => new Intl.DateTimeFormat([], { timeZone, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+      let time;
+      try { time = fmt(zone); } catch { time = fmt(undefined); }   // a wrong time-zone name must never break the page
+      setClock(`${label} ${time}`.trim());
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [zone, label]);
 
   // 3D tilt on the hero card
   useEffect(() => {
@@ -71,11 +77,11 @@ export default function Hero({ settings }) {
                 <p className="hero__lead"><RichText text={settings.heroLead} /></p>
                 <div className="hero__cta">
                   <a href="#contact" className="btn btn--primary btn--lg">
-                    <span className="btn__text">Let's Connect</span>
+                    <span className="btn__text">{t('hero_cta_primary')}</span>
                     <span className="btn__shine"></span>
                   </a>
                   <a href="#projects" className="btn btn--outline btn--lg">
-                    <span className="btn__text">View Projects</span>
+                    <span className="btn__text">{t('hero_cta_secondary')}</span>
                   </a>
                 </div>
                 <Socials settings={settings} className="hero__socials" size={19} />
@@ -100,9 +106,9 @@ export default function Hero({ settings }) {
                 <div className="stack" id="heroStack" ref={stackRef}>
                   <div className="stack__card stack__card--1" ref={cardRef}>
                     <div className="stack__photo-wrap">
-                      <img src={assetUrl(settings.profileImage)} alt={`${settings.name} - ${settings.role}`} className="stack__img" />
+                      {settings.profileImage && <img src={assetUrl(settings.profileImage)} alt={`${settings.name} - ${settings.role}`} className="stack__img" />}
                       <div className="stack__photo-overlay"></div>
-                      <div className="stack__chip">&lt;mern_developer /&gt;</div>
+                      <div className="stack__chip">&lt;{(settings.role || '').toLowerCase().replace(/\W+/g, '_').replace(/^_|_$/g, '')} /&gt;</div>
                     </div>
                     <div className="stack__meta">
                       <div className="stack__name-row">
@@ -110,7 +116,7 @@ export default function Hero({ settings }) {
                           <h3 className="stack__name">{settings.name}</h3>
                           <p className="stack__role">{settings.role}</p>
                         </div>
-                        <div className="stack__verified" title={`Verified ${settings.role}`}><IconCheck size={16} /></div>
+                        <div className="stack__verified" title={t('hero_verified_title', { role: settings.role })}><IconCheck size={16} /></div>
                       </div>
                       <div className="stack__pills">
                         {(settings.heroPills || []).map((t, i) => <span key={i} className={`s-pill ${pillClass(t)}`}>{t}</span>)}
@@ -132,7 +138,7 @@ export default function Hero({ settings }) {
                 </div>
               </div>
             </div>
-            <a href="#about" className="hero__scroll" aria-label="Scroll down">
+            <a href="#about" className="hero__scroll" aria-label={t('hero_scroll_label')}>
               <span className="hero__scroll-mouse">
                 <span className="hero__scroll-wheel"></span>
               </span>

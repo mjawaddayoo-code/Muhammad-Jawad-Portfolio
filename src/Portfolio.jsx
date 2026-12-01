@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { api } from './api.js';
+import useSiteData from './hooks/useSiteData.js';
+import useDocumentMeta from './hooks/useDocumentMeta.js';
 import { playSfx } from './sfx.js';
 import { trackVisit } from './tracker.js';
 import Preloader from './components/Preloader.jsx';
@@ -16,22 +17,10 @@ import Contact from './components/Contact.jsx';
 import Footer from './components/Footer.jsx';
 
 export default function Portfolio() {
-  // ---------- everything (skills, projects, texts, photo, logo) comes from the backend ----------
-  const [data, setData] = useState(null);
-  const [brand, setBrand] = useState(null);   // logo + name + role -> loading screen (arrives first)
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    setFailed(false);
-    const settingsReq = api.get('/settings').then((st) => { if (alive) setBrand(st.data); return st; });
-    Promise.all([api.get('/projects'), api.get('/skills'), api.get('/services'), api.get('/journey'), api.get('/certificates'), settingsReq])
-      .then(([p, s, sv, j, c, st]) => {
-        if (alive) setData({ projects: p.data, skills: s.data, services: sv.data, journey: j.data, certificates: c.data, settings: st.data });
-      })
-      .catch(() => { if (alive) setFailed(true); });
-    return () => { alive = false; };
-  }, [attempt]);
+  // ---------- ALL content comes from the backend; the loading screen stays until it has arrived ----------
+  const { data, ready, failed, retry } = useSiteData();
+  const settings = data.settings;
+  useDocumentMeta(settings);
 
   // ---------- light / dark theme ----------
   const [theme, setTheme] = useState(() => localStorage.getItem('mj-theme') || 'dark');
@@ -65,19 +54,10 @@ export default function Portfolio() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const settings = data?.settings;
-
   return (
     <>
-      <Preloader ready={!!data || failed} logo={brand?.logo} name={brand?.name} role={brand?.role} />
-      {failed && !data && (
-        <div className="load-error">
-          <h2>Couldn't load the website</h2>
-          <p>The server isn't responding right now. Please check your internet and try again.</p>
-          <button className="btn btn--primary" onClick={() => setAttempt((n) => n + 1)}><span className="btn__text">Try again</span></button>
-        </div>
-      )}
-      {data && <div id="app" className="app">
+      <Preloader ready={ready} failed={failed} onRetry={retry} />
+      <div id="app" className="app">
         <div className="bg-blobs" aria-hidden="true">
           <div className="blob blob--a"></div>
           <div className="blob blob--b"></div>
@@ -97,14 +77,14 @@ export default function Portfolio() {
         <Hero settings={settings} />
         <Marquee settings={settings} />
         <About settings={settings} />
-        <Skills skills={data.skills} settings={settings} />
+        <Skills skills={data.skills} />
         <Services services={data.services} />
         <Projects projects={data.projects} />
         <Journey journey={data.journey} />
         <Certificates certificates={data.certificates} />
         <Contact settings={settings} />
         <Footer settings={settings} />
-      </div>}
+      </div>
     </>
   );
 }

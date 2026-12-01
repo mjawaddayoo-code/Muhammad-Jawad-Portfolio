@@ -1,23 +1,24 @@
 import { assetUrl } from '../api.js';
 import { useMemo, useRef, useState } from 'react';
 import { playSfx } from '../sfx.js';
+import { useT } from '../i18n.js';
 import { DynamicIcon, IconSearch, IconArrowUpRight, IconGithub, IconArrowDown, IconArrowUp } from './Icons.jsx';
 
+// only the keys live here; the labels come from the backend (projects_filter_<key> / projects_cat_<key>)
 const FILTERS = [
-  { key: 'all', label: 'All Projects' },
-  { key: 'mern', label: 'MERN Stack' },
-  { key: 'frontend', label: 'Frontend • 3D' },
-  { key: 'backend', label: 'Backend APIs' },
-  { key: 'fullstack', label: 'Full-Stack', hideIfEmpty: true }
+  { key: 'all' },
+  { key: 'mern' },
+  { key: 'frontend' },
+  { key: 'backend' },
+  { key: 'fullstack', hideIfEmpty: true }
 ];
-
-const CATEGORY_LABEL = { mern: 'MERN STACK', frontend: 'FRONTEND', backend: 'BACKEND', fullstack: 'FULL-STACK' };
 
 // Home page shows only the projects marked "Show on home page" in the admin panel.
 // If none are marked, the first 6 are shown. "View All Projects" reveals everything.
 const FALLBACK_COUNT = 6;
 
 export default function Projects({ projects }) {
+  const t = useT();
   const sectionRef = useRef(null);
   const [showAll, setShowAll] = useState(false);
   const [category, setCategory] = useState('all');
@@ -65,7 +66,7 @@ export default function Projects({ projects }) {
   const openDemo = (p) => {
     playSfx('click');
     if (p.liveUrl && p.liveUrl !== '#' && p.liveUrl !== '#boot') return window.open(p.liveUrl, '_blank', 'noopener');
-    alert(`Live demo for "${p.title}" is not linked yet.\n\nAdd the demo URL from Admin → Projects.`);
+    alert(t('projects_demo_missing', { title: p.title }));
   };
 
   return (
@@ -73,10 +74,10 @@ export default function Projects({ projects }) {
       <div className="section__inner">
         <div className="block-head">
         <div className="block-head__side">
-        <span className="block-head__label">PORTFOLIO // 04</span>
+        <span className="block-head__label">{t('projects_label')}</span>
         <div className="block-head__line"></div>
         </div>
-        <h2 className="block-head__title">Selected Projects &amp; <em>Live Applications</em></h2>
+        <h2 className="block-head__title">{t('projects_title')} <em>{t('projects_title_em')}</em></h2>
         </div>
 
         {showAll && (
@@ -86,8 +87,8 @@ export default function Projects({ projects }) {
               <input
                 type="text"
                 id="projectSearchInput"
-                placeholder="Search projects by tech (e.g., React, Stripe, Socket)..."
-                aria-label="Search projects"
+                placeholder={t('projects_search_placeholder')}
+                aria-label={t('projects_search_label')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -101,7 +102,7 @@ export default function Projects({ projects }) {
                   data-filter={f.key}
                   onClick={() => { playSfx('click'); setCategory(f.key); }}
                 >
-                  <span className="filter__label">{f.label}</span>{' '}
+                  <span className="filter__label">{t(`projects_filter_${f.key}`)}</span>{' '}
                   <span className="filter__count">({counts[f.key] || 0})</span>
                 </button>
               ))}
@@ -117,7 +118,7 @@ export default function Projects({ projects }) {
                   className={`project-card__media ${p.gradientClass || 'grad-blue'}`}
                   style={p.image ? { backgroundImage: `url(${assetUrl(p.image)})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
                 >
-                  <span className="project-card__cat">{p.label || CATEGORY_LABEL[p.category]}</span>
+                  <span className="project-card__cat">{p.label || t(`projects_cat_${p.category}`)}</span>
                   <span className="project-card__year">{p.year}</span>
                   {!p.image && <div className="project-card__symbol"><DynamicIcon value={p.symbol} size={56} fallback={IconArrowUpRight} /></div>}
                   <div className="project-card__code">
@@ -134,23 +135,23 @@ export default function Projects({ projects }) {
                     {(p.techTags || []).map((t) => <span className="project-card__tag" key={t}>{t}</span>)}
                   </div>
                   <div className="project-card__foot">
-                    <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="project-card__foot-btn"><IconGithub size={16} /> GitHub Code</a>
-                    <button className="project-card__demo-btn" onClick={() => openDemo(p)} title="Open Live Demo">
-                      <span>Live Demo <IconArrowUpRight size={15} /></span>
+                    <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="project-card__foot-btn"><IconGithub size={16} /> {t('projects_github')}</a>
+                    <button className="project-card__demo-btn" onClick={() => openDemo(p)} title={t('projects_demo_title')}>
+                      <span>{t('projects_demo')} <IconArrowUpRight size={15} /></span>
                     </button>
                   </div>
                 </div>
               </div>
             </article>
           ))}
-          {!visible.length && <p className="projects__empty">No projects match your search.</p>}
+          {!visible.length && <p className="projects__empty">{t('projects_empty')}</p>}
         </div>
 
         {hiddenCount > 0 && (
           <div className="projects__more">
             <button type="button" className="btn btn--outline btn--lg" onClick={toggleAll}>
               <span className="btn__text">
-                {showAll ? <>Show Featured Only <IconArrowUp size={18} /></> : <>View All Projects ({projects.length}) <IconArrowDown size={18} /></>}
+                {showAll ? <>{t('projects_show_featured')} <IconArrowUp size={18} /></> : <>{t('projects_view_all')} ({projects.length}) <IconArrowDown size={18} /></>}
               </span>
             </button>
           </div>

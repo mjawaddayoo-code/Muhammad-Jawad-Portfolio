@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DynamicIcon } from '../components/Icons.jsx';
-import { api } from '../api.js';
+import { api, assetUrl } from '../api.js';
 import Field from './Fields.jsx';
 
 const toForm = (fields, item) => {
@@ -84,7 +84,7 @@ export default function Manager({ title, subtitle, endpoint, fields, describe, o
               const d = describe(it);
               return (
                 <div className="adm-item" key={it._id}>
-                  <div className="adm-item__icon">{d.image ? <img src={d.image} alt="" /> : <DynamicIcon value={d.icon} size={22} />}</div>
+                  <div className="adm-item__icon">{d.image ? <img src={assetUrl(d.image)} alt="" /> : <DynamicIcon value={d.icon} size={22} />}</div>
                   <div className="adm-item__body">
                     <div className="adm-item__title">{d.title}</div>
                     <div className="adm-item__meta">{d.meta}</div>

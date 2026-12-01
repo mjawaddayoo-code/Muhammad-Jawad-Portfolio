@@ -22,7 +22,7 @@ export default function Field({ f, value, onChange, onToast }) {
       setBusy(true);
       try {
         const res = await api.upload(file);
-        onChange(res.url);
+        onChange(f.multiple && v ? `${v},${res.url}` : res.url);
         onToast?.('Image uploaded ✓');
       } catch (err) { onToast?.(err.message, true); }
       setBusy(false);
@@ -32,7 +32,7 @@ export default function Field({ f, value, onChange, onToast }) {
       <div className="adm-field adm-field--wide">
         <label>{f.label}</label>
         <div className="adm-img">
-          {v && <img src={assetUrl(v)} alt="" />}
+          {v && String(v).split(',').map((u) => u.trim()).filter(Boolean).map((u) => <img key={u} src={assetUrl(u)} alt="" />)}
           <input type="file" accept="image/*" onChange={pick} disabled={busy} />
           {v && <button type="button" className="adm-btn adm-btn--sm adm-btn--danger" onClick={() => onChange('')}>Remove</button>}
         </div>

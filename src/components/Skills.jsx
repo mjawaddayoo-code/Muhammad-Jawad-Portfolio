@@ -1,23 +1,26 @@
 import { IconLayout, IconServer, IconDatabase, IconWrench } from './Icons.jsx';
-import { SkillIcons } from './TechIcon.jsx';
+import { SkillIcons } from './SkillIcons.jsx';
+import { useT } from '../i18n.js';
 
+// only the grouping key + its icon live here; the titles come from the backend (skills_cat_<key>_title / _subtitle)
 const CATEGORIES = [
-  { key: 'frontend', Icon: IconLayout, title: 'Frontend Engineering', subtitle: 'React • UI/UX • 3D' },
-  { key: 'backend', Icon: IconServer, title: 'Backend Architecture', subtitle: 'Node • Express • APIs' },
-  { key: 'database', Icon: IconDatabase, title: 'Database Systems', subtitle: 'MongoDB • Mongoose • NoSQL' },
-  { key: 'tools', Icon: IconWrench, title: 'Languages & Tooling', subtitle: 'Python • Git • Postman' }
+  { key: 'frontend', Icon: IconLayout },
+  { key: 'backend', Icon: IconServer },
+  { key: 'database', Icon: IconDatabase },
+  { key: 'tools', Icon: IconWrench }
 ];
 
-export default function Skills({ skills, settings }) {
+export default function Skills({ skills }) {
+  const t = useT();
   return (
     <section id="skills" className="section skills-section">
       <div className="section__inner">
         <div className="block-head">
         <div className="block-head__side">
-        <span className="block-head__label">TECHNICAL PROFICIENCY // 02</span>
+        <span className="block-head__label">{t('skills_label')}</span>
         <div className="block-head__line"></div>
         </div>
-        <h2 className="block-head__title">Technical Skills &amp; <em>Arsenal Matrix</em></h2>
+        <h2 className="block-head__title">{t('skills_title')} <em>{t('skills_title_em')}</em></h2>
         </div>
 
         <div className="skills-grid">
@@ -29,8 +32,8 @@ export default function Skills({ skills, settings }) {
                 <div className="skill-card__header">
                   <span className="skill-card__icon"><cat.Icon size={26} /></span>
                   <div>
-                    <h3 className="skill-card__title">{cat.title}</h3>
-                    <span className="skill-card__subtitle">{cat.subtitle}</span>
+                    <h3 className="skill-card__title">{t(`skills_cat_${cat.key}_title`)}</h3>
+                    <span className="skill-card__subtitle">{t(`skills_cat_${cat.key}_subtitle`)}</span>
                   </div>
                 </div>
                 <div className="skill-bars">

@@ -138,6 +138,43 @@ export function SettingsPage({ onToast }) {
   );
 }
 
+/* ---------------- Website texts (menu, buttons, headings) ---------------- */
+const TEXT_GROUPS = { nav: 'Navbar', drawer: 'Mobile menu', hero: 'Hero', about: 'About', skills: 'Skills', services: 'Services', projects: 'Projects', journey: 'Journey', certs: 'Certificates', contact: 'Contact', form: 'Contact form', footer: 'Footer' };
+const LONG_TEXTS = ['contact_lead', 'contact_heading', 'form_message_placeholder', 'projects_search_placeholder'];
+const nice = (key) => { const w = key.split('_').slice(1).join(' ') || key; return w.charAt(0).toUpperCase() + w.slice(1); };
+
+export function TextsPage({ onToast }) {
+  const [ui, setUi] = useState(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { api.get('/settings').then((r) => setUi(r.data.ui || {})).catch((e) => onToast(e.message, true)); }, [onToast]);
+
+  if (!ui) return <div className="adm-card adm-empty">Loading…</div>;
+  const groups = {};
+  Object.keys(ui).forEach((k) => { const g = k.split('_')[0]; (groups[g] = groups[g] || []).push(k); });
+
+  const save = async (e) => {
+    e.preventDefault(); setSaving(true);
+    try { const r = await api.put('/settings', { ui }); onToast(r.message || 'Texts saved ✓'); } catch (err) { onToast(err.message, true); }
+    setSaving(false);
+  };
+  return (
+    <>
+      <div className="adm-top"><div><h1>Website Texts</h1><p>Every menu name, button, heading and label of the website. {'{name}'}, {'{role}'} and {'{title}'} are filled in automatically.</p></div></div>
+      <form onSubmit={save}>
+        {Object.entries(groups).map(([g, keys]) => (
+          <div className="adm-card" key={g} style={{ marginBottom: 18 }}>
+            <h3>{TEXT_GROUPS[g] || g}</h3>
+            <div className="adm-form">
+              {keys.map((k) => <Field key={k} f={{ name: k, label: nice(k), type: LONG_TEXTS.includes(k) ? 'textarea' : 'text', rows: 2 }} value={ui[k]} onChange={(v) => setUi((s) => ({ ...s, [k]: v }))} />)}
+            </div>
+          </div>
+        ))}
+        <div className="adm-actions"><button className="adm-btn adm-btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Save texts'}</button></div>
+      </form>
+    </>
+  );
+}
+
 /* ---------------- Admins (super admin only) ---------------- */
 export function Admins({ me, onToast }) {
   const [list, setList] = useState([]);
